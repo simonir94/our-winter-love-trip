@@ -1,5 +1,5 @@
 {
-  "name": "Our Winter Love Trip · Boutique Edition",
+  "name": "Our Winter Love Trip · Versione 2.0",
   "short_name": "Winter Love Trip",
   "lang": "it",
   "start_url": "./index.html",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "description": "Il vostro itinerario romantico, con mappe, meteo, diario e modalità offline."
 }
