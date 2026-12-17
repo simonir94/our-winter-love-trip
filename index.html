@@ -67,7 +67,7 @@ function drawDiary(){$('diary').innerHTML=days.map((d,i)=>`<div class="panel"><h
 const challenges=['Selfie al Prato della Valle','Foto insieme a Gardaland','Bacio sotto le luminarie di Peschiera','Foto al balcone di Giulietta','Abbraccio a Castel San Pietro','Casa colorata di Burano','Bacio in gondola','Foto in Piazza San Marco','Foto sotto i portici di Bologna','Brindisi all’ultima cena'];let ch=get('v2challenge',[]);function challenge(){$('challengeprogress').value=ch.length;$('challenge').innerHTML=challenges.map((t,i)=>`<label><input type="checkbox" ${ch.includes(i)?'checked':''} onchange="ch=this.checked?[...ch,${i}]:ch.filter(x=>x!==${i});save('v2challenge',ch);challenge()">${t}</label>`).join('')}
 function backup(){let data={};try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('trip')||k.startsWith('v2'))data[k]=JSON.parse(localStorage.getItem(k))}}catch{}Object.assign(data,{v2attachments:attachments,v2diary:diary,v2expenses:records,v2events:completed,v2challenge:ch});download('ricordi_viaggio_backup.json',JSON.stringify(data),'application/json')}function restore(el){let f=el.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!confirm('Sostituire i dati locali con il backup?'))return;for(let [k,v] of Object.entries(d))if(/^(trip|v2)/.test(k))localStorage.setItem(k,JSON.stringify(v));location.reload()}catch{alert('Importazione non riuscita: file non valido o spazio insufficiente.')}};r.readAsText(f)}
 const plans=['Padova: se il volo ritarda, cena da Miscusi e passeggiata dopo cena.','Gardaland: privilegiare spettacoli e attrazioni al coperto; se la navetta ritarda saltare una tappa natalizia.','Verona: in caso di pioggia, Casa di Giulietta e pausa in un caffè; evitare scale scivolose.','Venezia: se i vaporetti ritardano, ridurre Murano o Burano per rispettare San Marco.','Bologna: portici e San Petronio se accessibile; pranzo rapido se c’è coda.','Rientro: se il bus non è operativo, organizzare taxi o trasferimento alternativo in anticipo.'];$('plans').innerHTML=days.map((d,i)=>`<div class="panel"><h3>${d[0]} dicembre</h3><p>${plans[i]}</p><a href="https://www.google.com/search?q=${encodeURIComponent('meteo '+['Padova','Peschiera del Garda','Verona','Venezia','Bologna','Venezia'][i])}">Meteo online ↗</a></div>`).join('');
-function route(a,b,mode='walking'){return `<a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}&travelmode=${mode}" target="_blank" rel="noopener">${esc(a)} → ${esc(b)}</a>`}const routes=[['B&B HOTEL Padova Methis','Padova stazione'],['Stazione Peschiera del Garda','Gardaland','transit'],['Stazione Peschiera del Garda','Parco Catullo Peschiera'],['Parco Catullo Peschiera','Piazza Ferdinando di Savoia Peschiera'],['Canale di Mezzo Peschiera','Stazione Peschiera del Garda'],['Ponte Pietra Verona','Castel San Pietro Verona'],['Venezia Santa Lucia','Fondamente Nove'],['Murano Faro','Burano','transit'],['Stazione di Padova','Ponti Romani r','transit'],['Stazione di Padova','Eremitani r','transit'],['Hotel Methis','Paoli 11','transit'],['Hotel Methis','Ferrovia Corsia 3','transit'],['Ca’ D’Oro ACTV','Rialto','transit'],['Padova stazione','Aeroporto Venezia Marco Polo','transit']];$('maps').insertAdjacentHTML('afterbegin',`<div class="panel"><h3>Percorsi rapidi</h3><div class="links">${routes.map(r=>route(...r)).join('')}</div><p>Navetta e vaporetti: verifica gli orari ufficiali nella sezione Info utili.</p></div>`);
+function route(a,b,mode='walking'){return `<a ${mode==='walking'?'class="walk-btn" aria-label="Avvia percorso a piedi: '+esc(a)+' → '+esc(b)+'"':''} href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&amp;destination=${encodeURIComponent(b)}&amp;travelmode=${mode}${mode==='walking'?'&amp;dir_action=navigate':''}" target="_blank" rel="noopener">${mode==='walking'?'<span>🚶 Avvia percorso a piedi</span><small>':''}${esc(a)} → ${esc(b)}${mode==='walking'?'</small>':''}</a>`}const routes=[['B&B HOTEL Padova Methis','Padova stazione'],['Stazione Peschiera del Garda','Gardaland','transit'],['Stazione Peschiera del Garda','Parco Catullo Peschiera'],['Parco Catullo Peschiera','Piazza Ferdinando di Savoia Peschiera'],['Canale di Mezzo Peschiera','Stazione Peschiera del Garda'],['Ponte Pietra Verona','Castel San Pietro Verona'],['Venezia Santa Lucia','Fondamente Nove'],['Murano Faro','Burano','transit'],['Stazione di Padova','Ponti Romani r','transit'],['Stazione di Padova','Eremitani r','transit'],['Hotel Methis','Paoli 11','transit'],['Hotel Methis','Ferrovia Corsia 3','transit'],['Ca’ D’Oro ACTV','Rialto','transit'],['Padova stazione','Aeroporto Venezia Marco Polo','transit']];$('maps').insertAdjacentHTML('afterbegin',`<div class="panel"><h3>Percorsi rapidi</h3><div class="links">${routes.map(r=>route(...r)).join('')}</div><p>Navetta e vaporetti: verifica gli orari ufficiali nella sezione Info utili.</p></div>`);
 $('food').querySelectorAll('article').forEach(a=>{let n=a.querySelector('h3').textContent;let city=a.parentElement.querySelector('h2')?.textContent||'';let q=encodeURIComponent(n+' '+city);a.insertAdjacentHTML('beforeend',`<div class="links"><a href="https://www.google.com/search?q=${q}+menu">Menu e prezzi ↗</a><a href="https://www.google.com/search?tbm=isch&q=${q}">Foto ↗</a></div><small>Indirizzo, apertura, prezzi e piatti da verificare sulla scheda del locale.</small>`)});$('food').insertAdjacentHTML('afterbegin','<div class="panel"><h3>🍽️ Dove mangiamo · programma scelto</h3><p><b>26 dicembre · Padova</b> — Cena da Sorbillo – Pizzeria, Padova, dopo il trasferimento in autobus dall’hotel.</p><p><b>27 dicembre · Gardaland e Padova</b> — Pranzo a Gardaland; cena da MiScusi, raggiunto con tram SR1 dalla stazione di Padova (20:44–20:54).</p><p><b>28 dicembre · Verona e Padova</b> — Pranzo da La Figaccia – focaccia, a Verona; cena da Antica Pizzeria da Michele, raggiunta con tram SR1 dalla stazione (20:44–20:50).</p><p><b>29 dicembre · Venezia e Padova</b> — Pranzo da McDonald’s dopo Burano; cena da Passando per Roma, raggiunto con tram SR1 dalla stazione di Padova (20:19–20:29).</p><p><b>30 dicembre · Bologna e Padova</b> — Pranzo da Trattoria dal Biassanot, Via Piella 16/A, ore 12:15: <b>prenotazione confermata per 2 persone</b> (50–60 € in due); cena da Marechiaro – Pizzeria, a Padova.</p><div class="links"><a href="https://www.google.com/maps/search/?api=1&query=Miscusi+Padova" target="_blank" rel="noopener">Miscusi ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Sorbillo+Pizzeria+Padova" target="_blank" rel="noopener">Sorbillo ↗</a><a href="https://www.google.com/maps/search/?api=1&query=La+Figaccia+Verona" target="_blank" rel="noopener">La Figaccia ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Passando+per+Roma+Padova" target="_blank" rel="noopener">Passando per Roma ↗</a><a href="https://www.google.com/maps/search/?api=1&query=McDonald%27s+Venezia" target="_blank" rel="noopener">McDonald’s ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Trattoria+dal+Biassanot+Via+Piella+16%2FA+Bologna" target="_blank" rel="noopener">Dal Biassanot ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Marechiaro+Pizzeria+Padova" target="_blank" rel="noopener">Marechiaro ↗</a></div><small>Le altre alternative presenti nella mappa restano consultabili. Verificate gli orari festivi e l’eventuale prenotazione dei locali; solo il pranzo al Biassanot risulta segnato come confermato.</small></div>');;
 wallet();drawDiary();challenge();expenses();today();dashboard();tab('home');setInterval(()=>{if(!$('home').hidden)dashboard()},1000);setInterval(()=>{if(!$('today').hidden)today()},60000);
 </script><script>
@@ -100,6 +100,19 @@ const oldTab=tab;tab=function(id){oldTab(id);if(id==='today')today()};
 </script>
 
 <style id="winter-v2-style">
+ .walk-event-body{min-width:0;overflow-wrap:anywhere}
+ .walk-event-body>label{margin:0;padding:0;border-bottom:0;align-items:flex-start}
+ .walk-event-body>label>input{flex-shrink:0}
+ .walk-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+ a.walk-btn,.links a.walk-btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;box-sizing:border-box;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid #9c5269;border-radius:12px;background:#843c50;color:#fff;text-decoration:none;font-size:.86rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+ a.walk-btn small,.links a.walk-btn small{font-size:.76rem;font-weight:450;color:#fff;opacity:.94}
+ a.walk-btn:hover{background:#713047}
+ a.walk-btn:focus-visible{outline:3px solid #bd8d67;outline-offset:3px}
+ body.dark a.walk-btn,body.dark .links a.walk-btn{background:#754359;color:#fff;border-color:#a86f86}
+ body.dark a.walk-btn small{color:#fff}
+ .walk-day{border-top:1px solid var(--line);padding:10px 0}
+ .walk-day>summary{cursor:pointer;font-weight:650;padding:7px 0}
+
 :root{--v2-rose:#8b435b;--v2-rose-soft:#f7e9ed;--v2-ink:#49333b;--v2-line:rgba(139,67,91,.18)}
 .panel,.event,article{transition:box-shadow .2s ease,transform .2s ease}
 .panel{border:1px solid var(--v2-line);box-shadow:0 5px 18px rgba(90,45,60,.045)}
@@ -127,10 +140,356 @@ function parseDayEvents(day){
  return out;
 }
 window.parseWinterDayEvents=parseDayEvents;
+// Destinazioni pedonali condivise: giorno e orario iniziale della tappa.
+const walkingStops={
+  "26": {
+    "18:45": [
+      [
+        "B&B HOTEL Padova Methis, Riviera Paleocapa 70, Padova",
+        "Fermata Paoli 11, Padova"
+      ]
+    ],
+    "20:27": [
+      [
+        "Gino Sorbillo Gourmand, Padova",
+        "Fermata Ponti Romani 6, Padova"
+      ]
+    ],
+    "20:45": [
+      [
+        "Gino Sorbillo Gourmand, Padova"
+      ]
+    ],
+    "22:00": [
+      [
+        "Piazza delle Erbe, Padova"
+      ],
+      [
+        "Piazza dei Signori, Padova"
+      ]
+    ],
+    "22:45": [
+      [
+        "B&B HOTEL Padova Methis, Riviera Paleocapa 70, Padova"
+      ]
+    ]
+  },
+  "27": {
+    "17:40": [
+      [
+        "Parco Catullo, Peschiera del Garda"
+      ]
+    ],
+    "17:55": [
+      [
+        "Parco Catullo, Peschiera del Garda"
+      ]
+    ],
+    "18:15": [
+      [
+        "Piazza Ferdinando di Savoia, Peschiera del Garda"
+      ]
+    ],
+    "18:35": [
+      [
+        "Canale di Mezzo, Peschiera del Garda"
+      ]
+    ],
+    "18:55": [
+      [
+        "Stazione ferroviaria di Peschiera del Garda"
+      ]
+    ],
+    "20:44": [
+      [
+        "Miscusi, Padova",
+        "Fermata tram Ponti Romani, Padova"
+      ]
+    ],
+    "20:54": [
+      [
+        "Miscusi, Padova"
+      ]
+    ],
+    "22:30": [
+      [
+        "B&B HOTEL Padova Methis, Riviera Paleocapa 70, Padova"
+      ]
+    ]
+  },
+  "28": {
+    "09:10": [
+      [
+        "Piazza Bra, Verona"
+      ]
+    ],
+    "09:40": [
+      [
+        "Arena di Verona"
+      ]
+    ],
+    "10:30": [
+      [
+        "Via Giuseppe Mazzini, Verona"
+      ],
+      [
+        "Piazza delle Erbe, Verona"
+      ]
+    ],
+    "11:30": [
+      [
+        "Piazza dei Signori, Verona"
+      ],
+      [
+        "Arche Scaligere, Verona"
+      ]
+    ],
+    "12:15": [
+      [
+        "La Figaccia, Verona"
+      ]
+    ],
+    "13:15": [
+      [
+        "Casa di Giulietta, Verona"
+      ]
+    ],
+    "14:00": [
+      [
+        "Casa di Giulietta, Verona"
+      ]
+    ],
+    "15:00": [
+      [
+        "Ponte Pietra, Verona"
+      ]
+    ],
+    "15:45": [
+      [
+        "Castel San Pietro, Verona"
+      ]
+    ],
+    "16:15": [
+      [
+        "Castel San Pietro, Verona"
+      ]
+    ],
+    "17:00": [
+      [
+        "Piazza delle Erbe, Verona"
+      ]
+    ],
+    "17:45": [
+      [
+        "Stazione Verona Porta Nuova, Verona"
+      ]
+    ],
+    "20:44": [
+      [
+        "Antica Pizzeria da Michele, Padova",
+        "Fermata tram Eremitani, Padova"
+      ]
+    ],
+    "20:50": [
+      [
+        "Antica Pizzeria da Michele, Padova"
+      ]
+    ]
+  },
+  "29": {
+    "09:14": [
+      [
+        "Fornace Maestri Vetrai, Murano, Venezia"
+      ]
+    ],
+    "11:49": [
+      [
+        "Via Baldassarre Galuppi, Burano, Venezia"
+      ],
+      [
+        "Casa di Bepi Suà, Burano, Venezia"
+      ]
+    ],
+    "14:43": [
+      [
+        "Piazza San Marco, Venezia",
+        "Fermata vaporetto Rialto, Venezia"
+      ]
+    ],
+    "14:48": [
+      [
+        "Basilica di San Marco, Venezia"
+      ]
+    ],
+    "15:00": [
+      [
+        "Basilica di San Marco, Venezia"
+      ]
+    ],
+    "15:40": [
+      [
+        "Piazza San Marco, Venezia"
+      ],
+      [
+        "Palazzo Ducale, Venezia"
+      ],
+      [
+        "Ponte dei Sospiri, Venezia"
+      ]
+    ],
+    "16:00": [
+      [
+        "Fermata vaporetto San Marco Vallaresso, Venezia"
+      ]
+    ],
+    "17:00": [
+      [
+        "Ponte Chiodo, Venezia"
+      ]
+    ],
+    "17:20": [
+      [
+        "Ponte Chiodo, Venezia"
+      ],
+      [
+        "Ponte Racheta, Venezia"
+      ]
+    ],
+    "17:40": [
+      [
+        "Campiello del Remer, Venezia"
+      ]
+    ],
+    "18:00": [
+      [
+        "Ponte di Rialto, Venezia"
+      ]
+    ],
+    "18:20": [
+      [
+        "Stazione Venezia Santa Lucia, Venezia"
+      ]
+    ],
+    "20:19": [
+      [
+        "Passando per Roma, Padova",
+        "Fermata tram Ponti Romani, Padova"
+      ]
+    ],
+    "20:29": [
+      [
+        "Passando per Roma, Padova"
+      ]
+    ]
+  },
+  "30": {
+    "09:40": [
+      [
+        "Via dell’Indipendenza, Bologna"
+      ]
+    ],
+    "10:05": [
+      [
+        "Piazza Maggiore, Bologna"
+      ],
+      [
+        "Basilica di San Petronio, Bologna"
+      ],
+      [
+        "Fontana del Nettuno, Bologna"
+      ]
+    ],
+    "10:45": [
+      [
+        "Quadrilatero, Bologna"
+      ]
+    ],
+    "11:30": [
+      [
+        "Due Torri, Bologna"
+      ]
+    ],
+    "12:15": [
+      [
+        "Trattoria dal Biassanot, Via Piella 16/A, Bologna"
+      ]
+    ],
+    "13:30": [
+      [
+        "Finestrella di Via Piella, Bologna"
+      ]
+    ],
+    "13:50": [
+      [
+        "Via dell’Indipendenza, Bologna"
+      ]
+    ],
+    "14:30": [
+      [
+        "Stazione Bologna Centrale, Bologna"
+      ]
+    ],
+    "16:45": [
+      [
+        "Cappella degli Scrovegni, Padova",
+        "Fermata tram Eremitani, Padova"
+      ]
+    ],
+    "17:30": [
+      [
+        "Cappella degli Scrovegni, Padova"
+      ]
+    ],
+    "18:00": [
+      [
+        "Cappella degli Scrovegni, Padova"
+      ]
+    ],
+    "18:30": [
+      [
+        "Caffè Pedrocchi, Padova"
+      ],
+      [
+        "Piazza dei Signori, Padova"
+      ],
+      [
+        "Piazza delle Erbe, Padova"
+      ],
+      [
+        "Piazza della Frutta, Padova"
+      ]
+    ],
+    "19:30": [
+      [
+        "Marechiaro Ristorante Pizzeria, Padova"
+      ]
+    ],
+    "21:30": [
+      [
+        "B&B HOTEL Padova Methis, Riviera Paleocapa 70, Padova"
+      ]
+    ]
+  }
+};
+
+function walkStops(i,e){return walkingStops[days[i][0]]?.[e.time.slice(0,5)]||[];}
+function walkButton([destination,origin]){
+ const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+(origin?'&origin='+encodeURIComponent(origin):'')+'&travelmode=walking&dir_action=navigate';
+ return `<a class="walk-btn" href="${v2Esc(url)}" target="_blank" rel="noopener" aria-label="Avvia percorso a piedi: ${v2Esc(destination)}${origin?' dalla '+v2Esc(origin):''}"><span>🚶 Avvia percorso a piedi</span><small>${origin?v2Esc(origin)+' → ':''}${v2Esc(destination)}</small></a>`;
+}
+function walkButtons(i,e){const stops=walkStops(i,e);return stops.length?`<div class="walk-actions">${stops.map(walkButton).join('')}</div>`:'';}
+function renderWalkingMap(){
+ const host=$v('walkingMapV2');if(!host)return;
+ host.innerHTML='<h3>🚶 Percorsi a piedi per giornata</h3><p class="v2-muted">Scegli una destinazione: Google Maps apre le indicazioni pedonali. Se è indicata una fermata, il tragitto parte da lì; negli altri casi parte dalla tua posizione. Connessione e localizzazione necessarie per la navigazione.</p>'+days.map((d,i)=>{
+  const events=parseDayEvents(d).filter(e=>walkStops(i,e).length);
+  return events.length?`<details class="walk-day"><summary>${v2Esc(d[0])} dicembre · ${v2Esc(d[2])}</summary>${events.map(e=>`<div class="v2-route"><b>${v2Esc(e.time)} · ${v2Esc(e.name)}</b>${walkButtons(i,e)}</div>`).join('')}</details>`:'';
+ }).join('');
+}
+
 // Ripristina la stessa sequenza e gli stessi testi nell'itinerario generale e in Oggi.
 if(typeof days!=='undefined'){
  const dayArticles=document.querySelectorAll('#days article');
- days.forEach((d,i)=>{const timeline=dayArticles[i]?.querySelector('.timeline');if(timeline)timeline.innerHTML=parseDayEvents(d).map(e=>`<div class="event"><span class="time">${v2Esc(e.time)}</span><span>${v2Esc(e.name)}</span></div>`).join('');});
+ days.forEach((d,i)=>{const timeline=dayArticles[i]?.querySelector('.timeline');if(timeline)timeline.innerHTML=parseDayEvents(d).map(e=>`<div class="event"><span class="time">${v2Esc(e.time)}</span><div class="walk-event-body"><span>${v2Esc(e.name)}</span>${walkButtons(i,e)}</div></div>`).join('');});
 }
 // Corregge gli array usati da Home/partenze/meteo/calendario: stessi eventi del parser condiviso.
 if(typeof days!=='undefined'){
@@ -144,7 +503,7 @@ if(typeof today==='function'){
   const i=Math.max(0,Math.min(days.length-1,Number($v('daypick')?.value||0))),d=days[i],ev=parseDayEvents(d),now=new Date(),selected=new Date(2026,11,Number(d[0]));
   let next=-1;const mins=now.getHours()*60+now.getMinutes();next=ev.findIndex((e,j)=>{const m=e.time.match(/^(\d\d):(\d\d)/);return m&&(selected>new Date(now.getFullYear(),now.getMonth(),now.getDate())||Number(m[1])*60+Number(m[2])>=mins)&&!(completed||{})[i+'-'+j]});
   const done=ev.filter((e,j)=>(completed||{})[i+'-'+j]).length;
-  $v('todaybody').innerHTML=`<article><img src="${imgs[i]}" alt="${v2Esc(d[2])}"><h2>${v2Esc(d[2])}</h2><p>${done}/${ev.length} attività completate</p>${ev.map((e,j)=>`<div class="event ${j===next?'active':''}"><span class="time">${v2Esc(e.time)}</span><label><input type="checkbox" ${completed[i+'-'+j]?'checked':''} onchange="completed['${i}-${j}']=this.checked;save('v2events',completed);today()">${j===next?'<b>Prossima tappa · </b>':''}${v2Esc(e.name)}</label></div>`).join('')}<p>${v2Esc(d[5])}</p><div class="links">${String(d[6]||'').split(';').map(x=>mapLink(x)).join('')}</div></article>`;
+  $v('todaybody').innerHTML=`<article><img src="${imgs[i]}" alt="${v2Esc(d[2])}"><h2>${v2Esc(d[2])}</h2><p>${done}/${ev.length} attività completate</p>${ev.map((e,j)=>`<div class="event ${j===next?'active':''}"><span class="time">${v2Esc(e.time)}</span><div class="walk-event-body"><label><input type="checkbox" ${completed[i+'-'+j]?'checked':''} onchange="completed['${i}-${j}']=this.checked;save('v2events',completed);today()">${j===next?'<b>Prossima tappa · </b>':''}${v2Esc(e.name)}</label>${walkButtons(i,e)}</div></div>`).join('')}<p>${v2Esc(d[5])}</p><div class="links">${String(d[6]||'').split(';').map(x=>mapLink(x)).join('')}</div></article>`;
   renderTodaySmart(i);
  };
 }
@@ -156,7 +515,7 @@ function renderTodaySmart(i){
  const now=Date.now(),dayEvents=window.winterEventsV2.filter(e=>e.i===i),next=dayEvents.find(e=>e.start>=now&&!((completed||{})[e.i+'-'+e.j])),ride=dayEvents.find(e=>e.start>=now&&/🚌|🚋|🚆|✈️|navetta|autobus|tram|treno|bus\b|vaporetto/i.test(e.name)&&!((completed||{})[e.i+'-'+e.j]));
  const cityData=[['Padova',45.406,11.876],['Peschiera del Garda',45.439,10.69],['Verona',45.438,10.992],['Venezia',45.44,12.33],['Bologna',44.494,11.343],['Venezia aeroporto',45.505,12.351]][i];
  const ticketPanel=$v('walletbody')?.querySelectorAll('.panel')[i],pdfs=ticketPanel?[...ticketPanel.querySelectorAll('.ticketpdf a')]:[];
- host.innerHTML=`${next?`<div class="panel"><small>PROSSIMA TAPPA</small><h3>${v2Esc(next.time)} · ${v2Esc(next.name)}</h3></div>`:'<div class="panel"><h3>Nessuna altra tappa in programma per questa giornata.</h3></div>'}${ride?`<div class="panel"><small>PROSSIMO SPOSTAMENTO</small><p>${v2Esc(ride.time)} · ${v2Esc(ride.name)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.name+' '+cityData[0])}">Apri indicazioni ↗</a></div>`:''}<div class="panel"><h3>🌦️ Meteo · ${v2Esc(cityData[0])}</h3><p id="todayWeatherV2" class="v2-status">Previsioni in caricamento…</p><small>Open-Meteo · previsioni fino a 16 giorni, quando disponibili.</small></div><div class="panel"><h3>🎟️ Biglietti della giornata</h3>${pdfs.map(a=>`<p><a href="${a.getAttribute('href')}" target="_blank" rel="noopener">🔐 ${v2Esc(a.textContent.trim())}</a></p>`).join('')}<button id="smartOfflineV2" type="button">Salva PDF disponibili offline</button><p id="smartOfflineStatusV2" role="status"></p></div><div class="panel"><h3>♡ Avanzamento del viaggio</h3><p>${window.winterEventsV2.filter(e=>(completed||{})[e.i+'-'+e.j]).length} / ${window.winterEventsV2.length} attività completate</p><a href="#" id="todayDiaryV2">Apri il nostro diario ♡</a></div>`;
+ host.innerHTML=`${next?`<div class="panel"><small>PROSSIMA TAPPA</small><h3>${v2Esc(next.time)} · ${v2Esc(next.name)}</h3>${walkButtons(i,next)}</div>`:'<div class="panel"><h3>Nessuna altra tappa in programma per questa giornata.</h3></div>'}${ride?`<div class="panel"><small>PROSSIMO SPOSTAMENTO</small><p>${v2Esc(ride.time)} · ${v2Esc(ride.name)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.name+' '+cityData[0])}">Apri indicazioni ↗</a>${walkButtons(i,ride)}</div>`:''}<div class="panel"><h3>🌦️ Meteo · ${v2Esc(cityData[0])}</h3><p id="todayWeatherV2" class="v2-status">Previsioni in caricamento…</p><small>Open-Meteo · previsioni fino a 16 giorni, quando disponibili.</small></div><div class="panel"><h3>🎟️ Biglietti della giornata</h3>${pdfs.map(a=>`<p><a href="${a.getAttribute('href')}" target="_blank" rel="noopener">🔐 ${v2Esc(a.textContent.trim())}</a></p>`).join('')}<button id="smartOfflineV2" type="button">Salva PDF disponibili offline</button><p id="smartOfflineStatusV2" role="status"></p></div><div class="panel"><h3>♡ Avanzamento del viaggio</h3><p>${window.winterEventsV2.filter(e=>(completed||{})[e.i+'-'+e.j]).length} / ${window.winterEventsV2.length} attività completate</p><a href="#" id="todayDiaryV2">Apri il nostro diario ♡</a></div>`;
  const weatherEl=$v('todayWeatherV2');fetch(`https://api.open-meteo.com/v1/forecast?latitude=${cityData[1]}&longitude=${cityData[2]}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=16`).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{const date=`2026-12-${String(days[i][0]).padStart(2,'0')}`,j=data.daily.time.indexOf(date);weatherEl.textContent=j<0?'Previsioni non ancora disponibili per questa data.':`${data.daily.temperature_2m_min[j]}–${data.daily.temperature_2m_max[j]} °C · pioggia ${data.daily.precipitation_probability_max[j]}%.`;}).catch(()=>{if(weatherEl)weatherEl.textContent='Previsioni non disponibili offline o per questa data.';});
  $v('todayDiaryV2').onclick=e=>{e.preventDefault();tab('memories');};
  $v('smartOfflineV2').onclick=async()=>{const status=$v('smartOfflineStatusV2');try{const cache=await caches.open('winter-ticket-offline-v2');let count=0;for(const a of pdfs){try{const r=await fetch(a.href);if(r.ok){await cache.put(a.href,r);count++;}}catch{}}status.textContent=`${count} PDF salvati per l’uso offline.`;}catch{status.textContent='Salvataggio offline non disponibile in questo browser.';}};
@@ -171,6 +530,8 @@ if(typeof today==='function')today();
 const map=$v('map');if(map&&!$v('transportV2')){const box=document.createElement('div');box.id='transportV2';box.className='panel';map.insertBefore(box,map.children[1]||null);}
 function renderTransport(){const box=$v('transportV2');if(!box||!window.winterEventsV2)return;const rides=window.winterEventsV2.filter(e=>/🚌|🚋|🚆|✈️|navetta|autobus|tram|treno|bus\b|vaporetto/i.test(e.name));box.innerHTML=`<h2>🚉 Spostamenti del viaggio</h2><p class="v2-muted">Le tratte sono estratte dall'itinerario: gli orari restano quelli inseriti nel programma. Apri Maps per verificare il percorso aggiornato.</p>${rides.map(e=>`<div class="v2-route"><b>${v2Esc(e.date.slice(-2)+' dicembre · '+days[e.i][2])}</b><p>${v2Esc(e.time)} · ${v2Esc(e.name)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.name+' '+days[e.i][2])}">Apri la tratta in Google Maps ↗</a></div>`).join('')}`;}
 renderTransport();
+if(map&&!$v('walkingMapV2')){const box=document.createElement('div');box.id='walkingMapV2';box.className='panel';$v('transportV2').insertAdjacentElement('beforebegin',box);}
+renderWalkingMap();
 // Budget: riepilogo visuale per categoria e per giorno, senza librerie esterne.
 const originalExpenses=typeof expenses==='function'?expenses:null;
 function renderBudgetCharts(){const stats=$v('stats');if(!stats)return;let host=$v('budgetChartsV2');if(!host){host=document.createElement('div');host.id='budgetChartsV2';host.className='panel';stats.insertAdjacentElement('afterend',host);}const rows=Array.isArray(records)?records:[],total=rows.reduce((a,r)=>a+(Number(r.amount)||0),0),cats=[...new Set(rows.map(r=>r.cat||'Altro'))].map(c=>({name:c,value:rows.filter(r=>(r.cat||'Altro')===c).reduce((a,r)=>a+(Number(r.amount)||0),0)})),daysList=[...new Set(rows.map(r=>r.date))].sort().map(d=>({name:d.slice(5).replace('-','/'),value:rows.filter(r=>r.date===d).reduce((a,r)=>a+(Number(r.amount)||0),0)})),max=Math.max(1,...cats.map(x=>x.value),...daysList.map(x=>x.value));const bars=a=>a.length?a.map(x=>`<div class="v2-bar-row"><span>${v2Esc(x.name)}</span><div class="v2-bar"><i style="width:${x.value/max*100}%"></i></div><b>${money(x.value)}</b></div>`).join(''):'<p class="v2-muted">Aggiungi le prime spese per visualizzare il grafico.</p>';host.innerHTML=`<h3>Andamento delle spese</h3><p><b>Totale registrato: ${money(total)}</b></p><h4>Per categoria</h4>${bars(cats)}<h4>Per giornata</h4>${bars(daysList)}`;}
